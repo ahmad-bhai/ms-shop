@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MS SHOP — User Panel</title>
+  <style>
+    :root { --bg:#fff; --surface:#f8fafc; --text:#0f172a; --muted:#64748b; --primary:#2563eb; --border:#e2e8f0; --ok:#16a34a; --warn:#d97706; }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif}
+    body{background:var(--bg);color:var(--text)}
+    .topbar{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff;z-index:20}
+    .icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:#fff;font-size:1.2rem;cursor:pointer}
+    .drawer-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.35);display:none;z-index:40}
+    .drawer{position:fixed;top:0;left:0;bottom:0;width:270px;background:#fff;border-right:1px solid var(--border);padding:20px;transform:translateX(-100%);transition:.2s;z-index:50;display:flex;flex-direction:column;gap:8px}
+    .drawer.open{transform:translateX(0)}
+    .drawer-backdrop.open{display:block}
+    .nav-btn{text-align:left;padding:11px 12px;border-radius:10px;border:0;background:transparent;font-weight:600;cursor:pointer;color:var(--text)}
+    .nav-btn.active,.nav-btn:hover{background:#eff6ff;color:var(--primary)}
+    .wrap{max-width:1020px;margin:24px auto;padding:0 18px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
+    .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;margin-top:6px}
+    .btn{padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:#fff;font-weight:600;cursor:pointer;margin-top:10px}
+    .btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .hidden{display:none}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
+    .ok{background:#dcfce7;color:var(--ok)} .warn{background:#fef3c7;color:var(--warn)}
+    .receipt{border:1px dashed var(--primary);background:#eff6ff;padding:14px;border-radius:12px;margin-top:12px}
+    .toast{position:fixed;bottom:18px;right:18px;background:#0f172a;color:#fff;padding:12px 16px;border-radius:10px;z-index:80;display:none}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <button class="icon-btn" id="drawerToggle" aria-label="Open menu">☰</button>
+    <img src="https://magic-scripts-online.vercel.app/logo.svg" width="28" height="28" alt="logo" />
+    <strong>MS SHOP</strong>
+    <span id="walletBadge" class="pill ok" style="margin-left:auto;">Balance: $0.00</span>
+  </div>
+
+  <div class="drawer-backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong>Menu</strong>
+      <button class="icon-btn" id="drawerClose">✕</button>
+    </div>
+    <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
+    <button class="nav-btn" data-tab="deposit">Deposit (OxaPay)</button>
+    <button class="nav-btn" data-tab="withdrawal">Withdrawal</button>
+    <button class="nav-btn" data-tab="pricing">Pricing</button>
+    <button class="nav-btn" data-tab="products">Products & Buy</button>
+    <button class="nav-btn" data-tab="keys">Unlock & Manage Keys</button>
+    <button class="nav-btn" data-tab="stats">Statistics</button>
+    <button class="nav-btn" data-tab="support">Support</button>
+    <button class="nav-btn" id="logoutBtn" style="margin-top:auto;color:#dc2626;">Sign Out</button>
+  </aside>
+
+  <main class="wrap">
+    <!-- AUTH SECTION -->
+    <section id="authSection" class="card" style="max-width:460px;margin:32px auto;">
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button class="btn btn-primary" id="showSignIn">Sign In</button>
+        <button class="btn" id="showSignUp">Sign Up</button>
+        <button class="btn" id="showForgot">Forgot</button>
+      </div>
+
+      <div id="signInForm">
+        <h3>Sign In</h3>
+        <label>Email <input id="loginEmail" type="email" /></label>
+        <label>Password <input id="loginPass" type="password" /></label>
+        <button class="btn btn-primary" id="loginBtn">Sign In</button>
+      </div>
+
+      <div id="signUpForm" class="hidden">
+        <h3>Create Account (OTP Verification)</h3>
+        <label>Email <input id="regEmail" type="email" /></label>
+        <label>Password <input id="regPass" type="password" /></label>
+        <button class="btn btn-primary" id="sendOtpBtn">Sign Up & Send OTP</button>
+      </div>
+
+      <div id="otpBox" class="hidden" style="margin-top:14px;">
+        <h4>Verify OTP</h4>
+        <label>6-Digit Code <input id="otpInput" maxlength="6" /></label>
+        <button class="btn btn-primary" id="verifyOtpBtn">Verify & Open Account</button>
+        <button class="btn" id="resendOtpBtn">Resend OTP</button>
+      </div>
+
+      <div id="forgotForm" class="hidden">
+        <h3>Forgot Password</h3>
+        <label>Account Email <input id="forgotEmail" type="email" /></label>
+        <button class="btn btn-primary" id="sendResetBtn">Send Reset OTP</button>
+        <button class="btn" id="resendResetBtn">Resend</button>
+        <div id="resetConfirm" class="hidden" style="margin-top:10px;">
+          <label>OTP <input id="resetOtpInput" /></label>
+          <label>New Password <input id="newPassInput" type="password" /></label>
+          <button class="btn btn-primary" id="confirmResetBtn">Update Password</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP SECTION -->
+    <section id="appSection" class="hidden">
+      <div id="tab-dashboard" class="card">
+        <h2>Dashboard</h2>
+        <p id="activePlanBanner" style="margin-top:8px;color:var(--muted);">No active plan.</p>
+        <div class="row" style="margin-top:14px;">
+          <div class="card"><div>Wallet Balance</div><strong id="statBalance">$0.00</strong></div>
+          <div class="card"><div>Active Orders</div><strong id="statOrders">0</strong></div>
+          <div class="card"><div>Configured Scripts</div><strong id="statScripts">0</strong></div>
+        </div>
+      </div>
+
+      <div id="tab-deposit" class="card hidden">
+        <h2>Deposit via OxaPay</h2>
+        <label>Amount (USD) <input id="depAmount" type="number" min="1" step="0.01" placeholder="30" /></label>
+        <button class="btn btn-primary" id="createDepositBtn">Generate OxaPay Invoice</button>
+        <div id="depositLinkBox" style="margin-top:12px;"></div>
+      </div>
+
+      <div id="tab-withdrawal" class="card hidden">
+        <h2>Withdraw Leftover Balance</h2>
+        <label>Amount (USD) <input id="wdAmount" type="number" min="1" step="0.01" placeholder="10" /></label>
+        <label>Wallet Address (USDT/TRC20 or supported) <input id="wdAddress" type="text" /></label>
+        <button class="btn btn-primary" id="requestWithdrawBtn">Request Withdrawal</button>
+        <div id="wdHistory" style="margin-top:12px;"></div>
+      </div>
+
+      <div id="tab-pricing" class="card hidden">
+        <h2>Pricing (Admin Controlled — Default 0)</h2>
+        <div id="pricingList" class="row"></div>
+      </div>
+
+      <div id="tab-products" class="card hidden">
+        <h2>Products & Buy</h2>
+        <div id="productsList" class="row"></div>
+        <div id="receiptBox" class="receipt hidden"></div>
+      </div>
+
+      <div id="tab-keys" class="card hidden">
+        <h2>Unlock & Manage Keys</h2>
+        <p style="color:var(--muted);margin-bottom:10px;">
+          Open <a href="https://magic-scripts-online.vercel.app/" target="_blank">magic-scripts-online.vercel.app</a> if needed, paste keys, and manage scripts inside your active order.
+        </p>
+        <div class="row">
+          <label>Quotex Script Key (20 digits) <input id="keyQuotex" maxlength="20" placeholder="20-digit key" /></label>
+          <label>Android, iPhone Feedbacks & Mails (20 digits) <input id="keyFeedback" maxlength="20" placeholder="20-digit key" /></label>
+          <label>Auto Feedbacks Key (9–13 digits) <input id="keyAuto" maxlength="13" placeholder="9-13 digit key" /></label>
+        </div>
+        <label>Order ID <select id="orderSelect"></select></label>
+        <button class="btn btn-primary" id="addKeysBtn">Add & Activate</button>
+        <div id="myScriptsList" style="margin-top:16px;"></div>
+      </div>
+
+      <div id="tab-stats" class="card hidden">
+        <h2>Statistics</h2>
+        <pre id="statsJson" style="white-space:pre-wrap;font-size:.85rem;"></pre>
+      </div>
+
+      <div id="tab-support" class="card hidden">
+        <h2>Support</h2>
+        <label>Subject <input id="supSubject" /></label>
+        <label>Message <textarea id="supMsg" rows="4"></textarea></label>
+        <button class="btn btn-primary" id="sendSupportBtn">Submit Ticket</button>
+        <div id="supList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>
