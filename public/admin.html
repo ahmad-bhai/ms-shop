@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MS SHOP — Admin Panel</title>
+  <style>
+    body{font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:#0f172a;padding:24px}
+    .box{max-width:860px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin-bottom:16px}
+    input,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin:6px 0 12px}
+    button{padding:10px 16px;border-radius:10px;border:0;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;margin-right:8px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div id="loginBox" class="box" style="max-width:420px;margin:60px auto;">
+    <h2>MS SHOP Admin Login</h2>
+    <input id="adminPass" type="password" placeholder="Admin Password" />
+    <button id="adminLoginBtn">Login</button>
+  </div>
+
+  <div id="panelBox" class="hidden">
+    <div class="box">
+      <h2>Catalog (Plans & Products — Default 0)</h2>
+      <textarea id="catalogJson" rows="8"></textarea>
+      <button id="saveCatalogBtn">Save Catalog</button>
+    </div>
+    <div class="box">
+      <h2>Upstream API Tokens & Passwords</h2>
+      <input id="quotexToken" placeholder="Quotex API token" />
+      <input id="autoFeedbackPass" placeholder="Auto Feedbacks API password" />
+      <button id="saveSecretsBtn">Save API Secrets</button>
+    </div>
+    <div class="box">
+      <h2>Change Admin Password</h2>
+      <input id="newAdminPass" type="password" placeholder="New Admin Password" />
+      <button id="changePassBtn">Update Password</button>
+    </div>
+  </div>
+
+  <script>
+    let pass = "";
+    const callAdmin = (body) => fetch("/api/admin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: pass, ...body })
+    }).then((r) => r.json());
+
+    document.getElementById("adminLoginBtn").onclick = async () => {
+      pass = document.getElementById("adminPass").value;
+      const r = await callAdmin({ action: "login" });
+      if (!r.ok) return alert(r.error || "Wrong password");
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("panelBox").classList.remove("hidden");
+      const cfg = await fetch("/api/config").then((x) => x.json());
+      document.getElementById("catalogJson").value = JSON.stringify({ plans: cfg.plans, products: cfg.products }, null, 2);
+    };
+
+    document.getElementById("saveCatalogBtn").onclick = async () => {
+      const catalog = JSON.parse(document.getElementById("catalogJson").value);
+      const r = await callAdmin({ action: "saveCatalog", catalog });
+      alert(r.ok ? "Saved" : r.error);
+    };
+
+    document.getElementById("saveSecretsBtn").onclick = async () => {
+      const secrets = {
+        quotexToken: document.getElementById("quotexToken").value.trim(),
+        autoFeedbackPassword: document.getElementById("autoFeedbackPass").value.trim(),
+      };
+      const r = await callAdmin({ action: "saveSecrets", secrets });
+      alert(r.ok ? "Secrets saved" : r.error);
+    };
+
+    document.getElementById("changePassBtn").onclick = async () => {
+      const newPassword = document.getElementById("newAdminPass").value;
+      const r = await callAdmin({ action: "changePassword", newPassword });
+      if (r.ok) { pass = newPassword; alert("Password updated"); } else alert(r.error);
+    };
+  </script>
+</body>
+</html>
